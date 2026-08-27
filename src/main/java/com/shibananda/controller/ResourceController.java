@@ -18,77 +18,62 @@ import com.shibananda.dto.resource.ResourceRequest;
 import com.shibananda.dto.resource.ResourceResponse;
 import com.shibananda.service.ResourceService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
+@SecurityRequirement(name = "bearerAuth")
 @RequestMapping("/resources")
 public class ResourceController {
 
-    private final ResourceService resourceService;
+	private final ResourceService resourceService;
 
-    public ResourceController(ResourceService resourceService) {
-        this.resourceService = resourceService;
-    }
+	public ResourceController(ResourceService resourceService) {
+		this.resourceService = resourceService;
+	}
 
-    // USER + ADMIN can view all resources
-    @GetMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public ResponseEntity<List<ResourceResponse>> getAllResources() {
+	// USER + ADMIN can view all resources
+	@GetMapping
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	public ResponseEntity<List<ResourceResponse>> getAllResources() {
 
-        return ResponseEntity.ok(
-                resourceService.getAllResources()
-        );
-    }
+		return ResponseEntity.ok(resourceService.getAllResources());
+	}
 
-    // USER + ADMIN can view a single resource
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public ResponseEntity<ResourceResponse> getResourceById(
-            @PathVariable Long id
-    ) {
+	// USER + ADMIN can view a single resource
+	@GetMapping("/{id}")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	public ResponseEntity<ResourceResponse> getResourceById(@PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                resourceService.getResourceById(id)
-        );
-    }
+		return ResponseEntity.ok(resourceService.getResourceById(id));
+	}
 
-    // ADMIN only
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ResourceResponse> createResource(
-            @Valid @RequestBody ResourceRequest request
-    ) {
+	// ADMIN only
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ResourceResponse> createResource(@Valid @RequestBody ResourceRequest request) {
 
-        ResourceResponse response =
-                resourceService.createResource(request);
+		ResourceResponse response = resourceService.createResource(request);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
-    }
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
 
-    // ADMIN only
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ResourceResponse> updateResource(
-            @PathVariable Long id,
-            @Valid @RequestBody ResourceRequest request
-    ) {
+	// ADMIN only
+	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ResourceResponse> updateResource(@PathVariable Long id,
+			@Valid @RequestBody ResourceRequest request) {
 
-        return ResponseEntity.ok(
-                resourceService.updateResource(id, request)
-        );
-    }
+		return ResponseEntity.ok(resourceService.updateResource(id, request));
+	}
 
-    // ADMIN only
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteResource(
-            @PathVariable Long id
-    ) {
+	// ADMIN only
+	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<Void> deleteResource(@PathVariable Long id) {
 
-        resourceService.deleteResource(id);
+		resourceService.deleteResource(id);
 
-        return ResponseEntity.noContent().build();
-    }
+		return ResponseEntity.noContent().build();
+	}
 }

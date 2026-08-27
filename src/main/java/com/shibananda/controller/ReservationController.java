@@ -22,131 +22,86 @@ import com.shibananda.dto.reservation.ReservationResponse;
 import com.shibananda.entity.ReservationStatus;
 import com.shibananda.service.ReservationService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
+@SecurityRequirement(name = "bearerAuth")
 @RequestMapping("/reservations")
 public class ReservationController {
 
-    private final ReservationService reservationService;
+	private final ReservationService reservationService;
 
-    public ReservationController(ReservationService reservationService) {
-        this.reservationService = reservationService;
-    }
+	public ReservationController(ReservationService reservationService) {
+		this.reservationService = reservationService;
+	}
 
-    @PostMapping
-    public ResponseEntity<ReservationResponse> createReservation(
-            @Valid @RequestBody ReservationRequest request,
-            Authentication authentication
-    ) {
+	@PostMapping
+	public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request,
+			Authentication authentication) {
 
-        String username = authentication.getName();
+		String username = authentication.getName();
 
-        ReservationResponse response =
-                reservationService.createReservation(
-                        request,
-                        username
-                );
+		ReservationResponse response = reservationService.createReservation(request, username);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
-    }
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ReservationResponse> getReservationById(
-            @PathVariable Long id,
-            Authentication authentication
-    ) {
+	@GetMapping("/{id}")
+	public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id,
+			Authentication authentication) {
 
-        String username = authentication.getName();
-        boolean isAdmin = isAdmin(authentication);
+		String username = authentication.getName();
+		boolean isAdmin = isAdmin(authentication);
 
-        ReservationResponse response =
-                reservationService.getReservationById(
-                        id,
-                        username,
-                        isAdmin
-                );
+		ReservationResponse response = reservationService.getReservationById(id, username, isAdmin);
 
-        return ResponseEntity.ok(response);
-    }
+		return ResponseEntity.ok(response);
+	}
 
-    @GetMapping
-    public ResponseEntity<Page<ReservationResponse>> getReservations(
-            @RequestParam(required = false) ReservationStatus status,
-            @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDirection,
-            Authentication authentication
-    ) {
+	@GetMapping
+	public ResponseEntity<Page<ReservationResponse>> getReservations(
+			@RequestParam(required = false) ReservationStatus status,
+			@RequestParam(required = false) BigDecimal minPrice, @RequestParam(required = false) BigDecimal maxPrice,
+			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
+			@RequestParam(defaultValue = "id") String sortBy, @RequestParam(defaultValue = "asc") String sortDirection,
+			Authentication authentication) {
 
-        String username = authentication.getName();
-        boolean isAdmin = isAdmin(authentication);
+		String username = authentication.getName();
+		boolean isAdmin = isAdmin(authentication);
 
-        Page<ReservationResponse> reservations =
-                reservationService.getReservations(
-                        status,
-                        minPrice,
-                        maxPrice,
-                        page,
-                        size,
-                        sortBy,
-                        sortDirection,
-                        username,
-                        isAdmin
-                );
+		Page<ReservationResponse> reservations = reservationService.getReservations(status, minPrice, maxPrice, page,
+				size, sortBy, sortDirection, username, isAdmin);
 
-        return ResponseEntity.ok(reservations);
-    }
+		return ResponseEntity.ok(reservations);
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ReservationResponse> updateReservation(
-            @PathVariable Long id,
-            @Valid @RequestBody ReservationRequest request,
-            Authentication authentication
-    ) {
+	@PutMapping("/{id}")
+	public ResponseEntity<ReservationResponse> updateReservation(@PathVariable Long id,
+			@Valid @RequestBody ReservationRequest request, Authentication authentication) {
 
-        String username = authentication.getName();
-        boolean isAdmin = isAdmin(authentication);
+		String username = authentication.getName();
+		boolean isAdmin = isAdmin(authentication);
 
-        ReservationResponse response =
-                reservationService.updateReservation(
-                        id,
-                        request,
-                        username,
-                        isAdmin
-                );
+		ReservationResponse response = reservationService.updateReservation(id, request, username, isAdmin);
 
-        return ResponseEntity.ok(response);
-    }
+		return ResponseEntity.ok(response);
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReservation(
-            @PathVariable Long id,
-            Authentication authentication
-    ) {
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deleteReservation(@PathVariable Long id, Authentication authentication) {
 
-        String username = authentication.getName();
-        boolean isAdmin = isAdmin(authentication);
+		String username = authentication.getName();
+		boolean isAdmin = isAdmin(authentication);
 
-        reservationService.deleteReservation(
-                id,
-                username,
-                isAdmin
-        );
+		reservationService.deleteReservation(id, username, isAdmin);
 
-        return ResponseEntity.noContent().build();
-    }
+		return ResponseEntity.noContent().build();
+	}
 
-    private boolean isAdmin(Authentication authentication) {
+	private boolean isAdmin(Authentication authentication) {
 
-        return authentication.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_ADMIN"::equals);
-    }
+		return authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+				.anyMatch("ROLE_ADMIN"::equals);
+	}
 }
